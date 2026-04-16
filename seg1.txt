@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Votação</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+        .header {
+            display: flex;
+            justify-content: flex-end;
+            padding: 10px 20px;
+            background-color: #f2f2f2;
+            align-items: center;
+        }
+        .turma {
+            position: relative;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .turma-options {
+            display: none;
+            position: absolute;
+            top: 25px;
+            right: 0;
+            background-color: white;
+            border: 1px solid #ccc;
+            width: 80px;
+            z-index: 10;
+        }
+        .turma-options div {
+            padding: 5px;
+            cursor: pointer;
+        }
+        .turma-options div:hover { background-color: #eee; }
+        .container { display: none; text-align: center; margin-top: 30px; }
+        input, select { padding: 8px; margin: 5px; width: 200px; }
+        button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+        img { max-width: 100px; margin-top: 10px; }
+        .form-group { margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <!-- Tela de Login -->
+    <div id="loginScreen" class="container" style="display:block;">
+        <h2>Login do Sistema de Votação</h2>
+        <input type="text" id="username" placeholder="Usuário"><br>
+        <input type="password" id="password" placeholder="Senha"><br>
+        <button onclick="login()">Entrar</button>
+        <button onclick="mostrarDica()">Dica</button>
+        <p id="errorMessage" style="color:red;"></p>
+        <p id="dica" style="color:green;"></p>
+    </div>
+
+    <!-- Tela Principal -->
+    <div id="mainScreen" class="container">
+        <div class="header">
+            <div class="turma" onclick="toggleTurmaMenu()">Turma
+                <div class="turma-options" id="turmaMenu">
+                    <div onclick="selecionarTurma('6A')">6A</div>
+                    <div onclick="selecionarTurma('6B')">6B</div>
+                    <div onclick="selecionarTurma('7A')">7A</div>
+                    <div onclick="selecionarTurma('7B')">7B</div>
+                    <div onclick="selecionarTurma('8A')">8A</div>
+                    <div onclick="selecionarTurma('8B')">8B</div>
+                    <div onclick="selecionarTurma('9A')">9A</div>
+                    <div onclick="selecionarTurma('9B')">9B</div>
+                </div>
+            </div>
+        </div>
+        <h2>Bem-vindo ao Sistema de Votação</h2>
+        <button onclick="abrirCadastro()">Cadastrar</button>
+        <button onclick="verResultados()">Resultados</button>
+    </div>
+
+    <!-- Tela de Cadastro -->
+    <div id="cadastroScreen" class="container">
+        <div class="header">
+            <div class="turma" onclick="toggleTurmaMenu()">Turma
+                <div class="turma-options" id="turmaMenu2">
+                    <div onclick="selecionarTurma('6A')">6A</div>
+                    <div onclick="selecionarTurma('6B')">6B</div>
+                    <div onclick="selecionarTurma('7A')">7A</div>
+                    <div onclick="selecionarTurma('7B')">7B</div>
+                    <div onclick="selecionarTurma('8A')">8A</div>
+                    <div onclick="selecionarTurma('8B')">8B</div>
+                    <div onclick="selecionarTurma('9A')">9A</div>
+                    <div onclick="selecionarTurma('9B')">9B</div>
+                </div>
+            </div>
+        </div>
+        <h2>Cadastro de Chapa</h2>
+        <div class="form-group">
+            <label>Número da Chapa:</label>
+            <input type="number" id="numeroChapa" readonly>
+        </div>
+        <div class="form-group">
+            <label>Nome do Líder:</label>
+            <input type="text" id="nomeLider">
+        </div>
+        <div class="form-group">
+            <label>Nome do Vice-Líder:</label>
+            <input type="text" id="nomeVice">
+        </div>
+        <div class="form-group">
+            <label>Foto:</label>
+            <input type="file" id="foto" accept="image/*">
+            <div id="previewFoto"></div>
+        </div>
+        <div class="form-group">
+            <label>Limite de Votos:</label>
+            <input type="number" id="limiteVotos" min="1">
+        </div>
+        <button onclick="salvarChapa()">Salvar</button>
+        <button onclick="voltarPrincipal()">Voltar</button>
+    </div>
+
+    <script>
+        let chapas = [];
+        let nextNumeroChapa = 1;
+
+        // Login
+        function login() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            
+            if(user === 'teste' && pass === '868') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainScreen').style.display = 'block';
+            } else {
+                document.getElementById('errorMessage').innerText = 'Usuário ou senha incorretos!';
+            }
+        }
+
+        // Dica
+        function mostrarDica() {
+            document.getElementById('dica').innerText = 'numtasha';
+        }
+
+        // Cadastro
+        function abrirCadastro() {
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('cadastroScreen').style.display = 'block';
+            document.getElementById('numeroChapa').value = nextNumeroChapa;
+            document.getElementById('previewFoto').innerHTML = '';
+            document.getElementById('nomeLider').value = '';
+            document.getElementById('nomeVice').value = '';
+            document.getElementById('limiteVotos').value = '';
+        }
+
+        // Previsualizar foto
+        document.getElementById('foto').addEventListener('change', function(event) {
+            const preview = document.getElementById('previewFoto');
+            preview.innerHTML = '';
+            const file = event.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    preview.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Salvar chapa
+        function salvarChapa() {
+            const chapa = {
+                numero: nextNumeroChapa,
+                lider: document.getElementById('nomeLider').value,
+                vice: document.getElementById('nomeVice').value,
+                limiteVotos: document.getElementById('limiteVotos').value,
+                foto: document.getElementById('foto').files[0] ? URL.createObjectURL(document.getElementById('foto').files[0]) : ''
+            };
+
+            if(!chapa.lider || !chapa.vice || !chapa.limiteVotos) {
+                alert('Preencha todos os campos!');
+                return;
+            }
+
+            chapas.push(chapa);
+            nextNumeroChapa++;
+            alert('Chapa cadastrada com sucesso!');
+            voltarPrincipal();
+        }
+
+        function voltarPrincipal() {
+            document.getElementById('cadastroScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+        }
+
+        function verResultados() {
+            if(chapas.length === 0) {
+                alert('Nenhuma chapa cadastrada ainda!');
+                return;
+            }
+
+            let msg = 'Chapas cadastradas:\n\n';
+            chapas.forEach(c => {
+                msg += `Chapa ${c.numero}: ${c.lider} e ${c.vice} - Limite de votos: ${c.limiteVotos}\n`;
+            });
+            alert(msg);
+        }
+
+        // Menu Turma
+        function toggleTurmaMenu() {
+            const menus = document.querySelectorAll('.turma-options');
+            menus.forEach(menu => {
+                menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+            });
+        }
+
+        function selecionarTurma(turma) {
+            alert('Turma selecionada: ' + turma);
+            toggleTurmaMenu();
+        }
+    </script>
+
+</body>
+</html>

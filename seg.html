@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Votação</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to bottom right, #f5f2ee, #ffffff);
+}
+
+/* TELAS */
+.container {
+    display: none;
+    height: 100vh;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+}
+
+.container.active {
+    display: flex;
+}
+
+/* CARDS GRANDES */
+.card {
+    background: #ffffff;
+    padding: 50px;
+    border-radius: 25px;
+    width: 600px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+/* TITULOS */
+h1 {
+    font-size: 40px;
+    color: #b38b8b;
+    margin-bottom: 25px;
+}
+
+/* INPUTS */
+input, select {
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 18px;
+}
+
+/* BOTÕES */
+button {
+    font-size: 20px;
+    padding: 15px 30px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    margin: 10px;
+    background-color: #d9c5c5;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #c8b1b1;
+    transform: translateY(-3px);
+}
+
+.secondary {
+    background: #ccc;
+}
+
+.delete {
+    background: #e57373;
+    color: white;
+}
+
+/* IMAGENS */
+img {
+    width: 120px;
+    height: 120px;
+    border-radius: 15px;
+    margin: 10px;
+}
+
+/* RESULTADOS */
+.resultado {
+    background: #fefcfb;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 15px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.resultado:hover {
+    transform: scale(1.03);
+}
+
+/* GRID RESULTADOS */
+.lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="container active">
+    <div class="card">
+        <h1>Login</h1>
+        <input id="username" placeholder="Usuário">
+        <input id="password" type="password" placeholder="Senha">
+        <button onclick="login()">Entrar</button>
+    </div>
+</div>
+
+<!-- MENU -->
+<div id="mainScreen" class="container">
+    <div class="card">
+        <h1>Sistema de Votação</h1>
+        <button onclick="abrirCadastro()">Cadastrar</button>
+        <button onclick="verResultados()">Resultados</button>
+    </div>
+</div>
+
+<!-- CADASTRO -->
+<div id="cadastroScreen" class="container">
+    <div class="card">
+        <h1>Cadastro de Chapa</h1>
+
+        <input id="numeroChapa" readonly>
+
+        <select id="sala">
+            <option value="">Escolha a sala</option>
+            <option>6A</option><option>6B</option>
+            <option>7A</option><option>7B</option>
+            <option>8A</option><option>8B</option>
+            <option>9A</option><option>9B</option>
+        </select>
+
+        <input id="nomeLider" placeholder="Nome do Líder">
+        <input type="file" id="fotoLider">
+
+        <input id="nomeVice" placeholder="Nome do Vice">
+        <input type="file" id="fotoVice">
+
+        <div id="previewFotos"></div>
+
+        <button onclick="salvarChapa()">Salvar</button>
+        <button class="secondary" onclick="voltarPrincipal()">Voltar</button>
+    </div>
+</div>
+
+<!-- RESULTADOS -->
+<div id="resultadoScreen" class="container">
+    <div class="card" style="width: 90%;">
+        <h1>Resultados</h1>
+        <div id="listaResultados" class="lista"></div>
+        <button class="secondary" onclick="voltarPrincipal()">Voltar</button>
+    </div>
+</div>
+
+<script>
+let chapas = [];
+let nextNumeroChapa = 1;
+
+function login(){
+    if(username.value === 'teste' && password.value === '868'){
+        trocarTela('loginScreen','mainScreen');
+    }
+}
+
+function abrirCadastro(){
+    trocarTela('mainScreen','cadastroScreen');
+    numeroChapa.value = nextNumeroChapa;
+}
+
+function salvarChapa(){
+    if(!nomeLider.value || !nomeVice.value || !sala.value){
+        alert('Preencha tudo!');
+        return;
+    }
+
+    const reader1 = new FileReader();
+    const reader2 = new FileReader();
+
+    reader1.onload = e1 => {
+        reader2.onload = e2 => {
+
+            chapas.push({
+                numero: nextNumeroChapa,
+                sala: sala.value,
+                lider: nomeLider.value,
+                vice: nomeVice.value,
+                fotoLider: e1.target.result,
+                fotoVice: e2.target.result
+            });
+
+            nextNumeroChapa++;
+            voltarPrincipal();
+        }
+
+        reader2.readAsDataURL(fotoVice.files[0]);
+    }
+
+    reader1.readAsDataURL(fotoLider.files[0]);
+}
+
+function verResultados(){
+    const lista = document.getElementById('listaResultados');
+    lista.innerHTML = '';
+
+    if(chapas.length === 0){
+        lista.innerHTML = '<p>Nenhuma chapa cadastrada</p>';
+        trocarTela('mainScreen','resultadoScreen');
+        return;
+    }
+
+    // Agrupar por sala
+    const salas = {};
+
+    chapas.forEach((c, index) => {
+        if(!salas[c.sala]){
+            salas[c.sala] = [];
+        }
+        salas[c.sala].push({ ...c, index });
+    });
+
+    // Criar blocos por sala
+    for(const sala in salas){
+
+        const salaDiv = document.createElement('div');
+        salaDiv.style.marginBottom = '30px';
+
+        salaDiv.innerHTML = `<h2 style="color:#b38b8b;">Sala ${sala}</h2>`;
+
+        const grid = document.createElement('div');
+        grid.className = 'lista';
+
+        salas[sala].forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'resultado';
+
+            div.innerHTML = `
+                <h3>Chapa ${c.numero}</h3>
+                <p>${c.lider} e ${c.vice}</p>
+                <img src="${c.fotoLider}">
+                <img src="${c.fotoVice}">
+                <br>
+                <button class="delete" onclick="excluirChapa(${c.index})">Apagar</button>
+            `;
+
+            grid.appendChild(div);
+        });
+
+        salaDiv.appendChild(grid);
+        lista.appendChild(salaDiv);
+    }
+
+    trocarTela('mainScreen','resultadoScreen');
+}
+
+function excluirChapa(index){
+    if(confirm('Apagar chapa?')){
+        chapas.splice(index,1);
+        verResultados();
+    }
+}
+
+function voltarPrincipal(){
+    trocarTela('cadastroScreen','mainScreen');
+    trocarTela('resultadoScreen','mainScreen');
+}
+
+function trocarTela(atual, proxima){
+    document.getElementById(atual).classList.remove('active');
+    document.getElementById(proxima).classList.add('active');
+}
+
+/* preview */
+fotoLider.onchange = preview;
+fotoVice.onchange = preview;
+
+function preview(){
+    const preview = document.getElementById('previewFotos');
+    preview.innerHTML = '';
+
+    [fotoLider.files[0], fotoVice.files[0]].forEach(file => {
+        if(file){
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                preview.appendChild(img);
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+}
+</script>
+
+</body>
+</html>

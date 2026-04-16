@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Votação DMCC</title>
+
+<style>
+/* (SEU CSS MANTIDO) */
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #f5f2ee;
+}
+
+.candidato {
+    display: inline-block;
+    margin: 20px;
+    cursor: pointer;
+}
+
+.selecionado {
+    border: 4px solid green;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Votação DMCC</h1>
+
+<div id="candidatos"></div>
+
+<button onclick="confirmarVoto()">Confirmar Voto</button>
+<button onclick="verResultados()">Ver Resultados</button>
+
+<script>
+let selecionados = [];
+
+// 🔹 Buscar chapas do backend
+async function carregarChapas() {
+    const res = await fetch("http://localhost:3000/chapas");
+    const chapas = await res.json();
+
+    const div = document.getElementById("candidatos");
+    div.innerHTML = "";
+
+    chapas.forEach(chapa => {
+        const el = document.createElement("div");
+        el.className = "candidato";
+        el.innerHTML = `
+            <p>${chapa.numero}</p>
+            <p>${chapa.lider} + ${chapa.vice}</p>
+        `;
+
+        el.onclick = () => selecionar(chapa.numero, el);
+
+        div.appendChild(el);
+    });
+}
+
+function selecionar(numero, el) {
+    if (selecionados.includes(numero)) {
+        selecionados = selecionados.filter(n => n !== numero);
+        el.classList.remove("selecionado");
+    } else {
+        selecionados.push(numero);
+        el.classList.add("selecionado");
+    }
+}
+
+// 🔹 Enviar voto
+async function confirmarVoto() {
+    if (selecionados.length < 1) {
+        alert("Selecione pelo menos 1 chapa");
+        return;
+    }
+
+    await fetch("http://localhost:3000/votar", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ votos: selecionados })
+    });
+
+    alert("Voto enviado!");
+    selecionados = [];
+    carregarChapas();
+}
+
+async function verResultados() {
+    const res = await fetch("http://localhost:3000/resultados");
+    const resultados = await res.json();
+    let texto = "Resultados atuais:\n";
+    resultados.forEach(r => {
+        texto += `Chapa ${r.numero} (${r.lider} + ${r.vice}, ${r.sala}): ${r.votos} votos\n`;
+    });
+    alert(texto);
+}
+
+carregarChapas();
+</script>
+
+</body>
+</html>

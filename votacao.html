@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Votação - Sistema DMCC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom right, #f5f2ee, #ffffff);
+            color: #5a5a5a;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #b38b8b, #d9c5c5);
+            padding: 20px 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            color: white;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info button {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .user-info button:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Telas */
+        .tela {
+            display: none;
+        }
+
+        .tela.active {
+            display: block;
+        }
+
+        /* Login */
+        .login-card {
+            background: white;
+            max-width: 450px;
+            margin: 80px auto;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .login-card h2 {
+            color: #b38b8b;
+            font-size: 32px;
+            margin-bottom: 30px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .login-card input:focus {
+            outline: none;
+            border-color: #b38b8b;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #b38b8b;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #a07878;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #ddd;
+            color: #5a5a5a;
+        }
+
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+
+        /* Área de votação */
+        .votacao-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .votacao-header h2 {
+            color: #b38b8b;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .votacao-header p {
+            font-size: 18px;
+            color: #888;
+        }
+
+        .instrucoes {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .instrucoes h3 {
+            color: #b38b8b;
+            margin-bottom: 10px;
+        }
+
+        .instrucoes ul {
+            margin-left: 20px;
+            color: #666;
+        }
+
+        .instrucoes li {
+            margin-bottom: 8px;
+        }
+
+        /* Cards das chapas */
+        .chapas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chapa-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+        }
+
+        .chapa-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .chapa-card.selecionado {
+            border-color: #81c784;
+            background: #f1f8e9;
+        }
+
+        .chapa-card .numero {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #b38b8b;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .chapa-card .sala {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .chapa-card h3 {
+            color: #5a5a5a;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .chapa-card .candidatos {
+            background: #f5f2ee;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .chapa-card .candidatos p {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .chapa-card .candidatos strong {
+            color: #b38b8b;
+        }
+
+        .check-selecao {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 30px;
+            height: 30px;
+            background: #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .chapa-card.selecionado .check-selecao {
+            background: #81c784;
+            color: white;
+        }
+
+        /* Botão confirmar */
+        .btn-confirmar-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-confirmar {
+            background: #81c784;
+            color: white;
+            font-size: 20px;
+            padding: 18px 60px;
+            display: none;
+        }
+
+        .btn-confirmar:hover {
+            background: #66bb6a;
+        }
+
+        .btn-confirmar.visivel {
+            display: inline-block;
+        }
+
+        /* Modal de confirmação */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal h2 {
+            color: #b38b8b;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .modal .resumo-voto {
+            background: #f5f2ee;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .modal .resumo-voto p {
+            margin-bottom: 10px;
+        }
+
+        .modal .botoes {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        /* Mensagem de sucesso */
+        .sucesso-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(129, 199, 132, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .sucesso-overlay.active {
+            display: flex;
+        }
+
+        .sucesso-conteudo {
+            text-align: center;
+            color: white;
+        }
+
+        .sucesso-conteudo .icone {
+            font-size: 100px;
+            margin-bottom: 20px;
+        }
+
+        .sucesso-conteudo h2 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .sucesso-conteudo p {
+            font-size: 20px;
+        }
+
+        /* Alertas */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .chapas-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .login-card {
+                margin: 20px;
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tela de Login -->
+    <div id="telaLogin" class="tela active">
+        <div class="login-card">
+            <h2>🗳️ Identificação</h2>
+            <div id="alertLogin" class="alert alert-error"></div>
+            <p style="margin-bottom: 20px; color: #888;">Digite seu email para votar</p>
+            <input type="email" id="emailVoto" placeholder="seu.email@escola.com" />
+            <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+        </div>
+    </div>
+
+    <!-- Tela de Votação -->
+    <div id="telaVotacao" class="tela">
+        <header>
+            <h1>🗳️ Sistema de Votação DMCC</h1>
+            <div class="user-info">
+                <span id="usuarioNome">aluno@escola.com</span>
+                <button onclick="logout()">Sair</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="votacao-header">
+                <h2>Escolha suas chapas</h2>
+                <p id="salaInfo"></p>
+            </div>
+
+            <div class="instrucoes">
+                <h3>📋 Instruções</h3>
+                <ul>
+                    <li>Selecione <strong>1 chapa</strong> de sua preferência</li>
+                    <li>Clique no card da chapa para selecionar</li>
+                    <li>Confira sua seleção antes de confirmar</li>
+                    <li>Após confirmar, o voto não poderá ser alterado</li>
+                </ul>
+            </div>
+
+            <div id="alertVotacao" class="alert alert-info"></div>
+
+            <div class="chapas-grid" id="chapasGrid">
+                <!-- Chapas carregadas via JS -->
+            </div>
+
+            <div class="btn-confirmar-container">
+                <button id="btnConfirmar" class="btn btn-confirmar" onclick="abrirConfirmacao()">
+                    ✅ Confirmar Voto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação -->
+    <div id="modalConfirmacao" class="modal-overlay">
+        <div class="modal">
+            <h2>Confirmar Voto</h2>
+            <p>Confira as chapas selecionadas:</p>
+            <div class="resumo-voto" id="resumoVoto"></div>
+            <div class="botoes">
+                <button class="btn btn-secondary" onclick="fecharConfirmacao()">Voltar</button>
+                <button class="btn btn-primary" onclick="confirmarVoto()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Sucesso -->
+    <div id="telaSucesso" class="sucesso-overlay">
+        <div class="sucesso-conteudo">
+            <div class="icone">✅</div>
+            <h2>Voto Registrado!</h2>
+            <p>Obrigado por participar da democracia DMCC</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let emailAluno = '';
+        let selecionados = [];
+        let chapasDisponiveis = [];
+
+        // Fazer login
+        async function fazerLogin() {
+            const email = document.getElementById('emailVoto').value.trim();
+            const alert = document.getElementById('alertLogin');
+
+            if (!email) {
+                alert.textContent = 'Digite seu email';
+                alert.style.display = 'block';
+                return;
+            }
+
+            try {
+                // Primeiro verifica se o aluno existe
+                const resLogin = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+
+                const textoLogin = await resLogin.text();
+
+                if (!resLogin.ok) {
+                    alert.textContent = textoLogin;
+                    alert.style.display = 'block';
+                    return;
+                }
+
+                // Aluno existe, agora verifica se já votou
+                const resAluno = await fetch(`${API_URL}/admin/alunos`);
+                const alunos = await resAluno.json();
+                const aluno = alunos.find(a => a.email === email);
+
+                if (!aluno) {
+                    alert.textContent = 'Aluno não encontrado';
+                    alert.style.display = 'block';
+                    return;
+                }
+
+                const resVotos = await fetch(`${API_URL}/admin/votos`);
+                const votos = await resVotos.json();
+                const jaVotou = votos.some(v => v.aluno_id === aluno.id);
+
+                if (jaVotou) {
+                    alert.className = 'alert alert-info';
+                    alert.innerHTML = 'ℹ️ <strong>Voto já registrado!</strong><br>Você já votou nesta eleição. Não é permitido votar novamente.';
+                    alert.style.display = 'block';
+                    return;
+                }
+
+                // Tudo ok, pode votar
+                emailAluno = email;
+                document.getElementById('usuarioNome').textContent = email;
+                trocarTela('telaLogin', 'telaVotacao');
+                carregarChapas();
+
+            } catch (erro) {
+                console.error('Erro:', erro);
+                alert.textContent = 'Erro ao conectar com o servidor';
+                alert.style.display = 'block';
+            }
+        }
+
+        // Trocar tela
+        function trocarTela(atual, proxima) {
+            document.getElementById(atual).classList.remove('active');
+            document.getElementById(proxima).classList.add('active');
+        }
+
+        // Carregar chapas
+        async function carregarChapas() {
+            try {
+                const res = await fetch(`${API_URL}/chapas`);
+                chapasDisponiveis = await res.json();
+
+                const grid = document.getElementById('chapasGrid');
+
+                if (chapasDisponiveis.length === 0) {
+                    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #888;">Nenhuma chapa registrada no momento.</p>';
+                    return;
+                }
+
+                grid.innerHTML = chapasDisponiveis.map(chapa => `
+                    <div class="chapa-card" onclick="selecionarChapa(${chapa.numero})" id="chapa-${chapa.numero}">
+                        <div class="check-selecao" id="check-${chapa.numero}">○</div>
+                        <div class="numero">${chapa.numero}</div>
+                        <div class="sala">📍 Sala ${chapa.sala}</div>
+                        <h3>Chapa ${chapa.numero}</h3>
+                        <div class="candidatos">
+                            <p><strong>Líder:</strong> ${chapa.lider}</p>
+                            <p><strong>Vice:</strong> ${chapa.vice}</p>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (erro) {
+                console.error('Erro ao carregar chapas:', erro);
+                document.getElementById('chapasGrid').innerHTML = '<p style="color: red;">Erro ao carregar chapas. Verifique se o servidor está rodando.</p>';
+            }
+        }
+
+        // Selecionar chapa
+        function selecionarChapa(numero) {
+            // Se já está selecionado, desmarca
+            if (selecionados.includes(numero)) {
+                selecionados = [];
+                document.getElementById(`chapa-${numero}`).classList.remove('selecionado');
+                document.getElementById(`check-${numero}`).textContent = '○';
+            } else {
+                // Se já tem um selecionado, desmarca o anterior primeiro
+                if (selecionados.length > 0) {
+                    const anterior = selecionados[0];
+                    document.getElementById(`chapa-${anterior}`).classList.remove('selecionado');
+                    document.getElementById(`check-${anterior}`).textContent = '○';
+                }
+                // Marca o novo
+                selecionados = [numero];
+                document.getElementById(`chapa-${numero}`).classList.add('selecionado');
+                document.getElementById(`check-${numero}`).textContent = '✓';
+            }
+
+            atualizarBotao();
+        }
+
+        // Atualizar botão
+        function atualizarBotao() {
+            const btn = document.getElementById('btnConfirmar');
+
+            if (selecionados.length > 0) {
+                btn.classList.add('visivel');
+            } else {
+                btn.classList.remove('visivel');
+            }
+        }
+
+        // Abrir confirmação
+        function abrirConfirmacao() {
+            const resumo = document.getElementById('resumoVoto');
+            const chapaSelecionada = chapasDisponiveis.find(c => c.numero === selecionados[0]);
+
+            if (!chapaSelecionada) return;
+
+            resumo.innerHTML = `
+                <p><strong>Chapa ${chapaSelecionada.numero}</strong> (${chapaSelecionada.sala})</p>
+                <p style="font-size: 14px; color: #666;">${chapaSelecionada.lider} + ${chapaSelecionada.vice}</p>
+            `;
+
+            document.getElementById('modalConfirmacao').classList.add('active');
+        }
+
+        // Fechar confirmação
+        function fecharConfirmacao() {
+            document.getElementById('modalConfirmacao').classList.remove('active');
+        }
+
+        // Confirmar voto
+        async function confirmarVoto() {
+            try {
+                const res = await fetch(`${API_URL}/votar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: emailAluno,
+                        votos: selecionados
+                    })
+                });
+
+                const texto = await res.text();
+
+                if (res.ok) {
+                    fecharConfirmacao();
+                    document.getElementById('telaSucesso').classList.add('active');
+
+                    setTimeout(() => {
+                        window.location.href = 'votacao.html';
+                    }, 3000);
+                } else {
+                    alert(texto);
+                    fecharConfirmacao();
+                }
+            } catch (erro) {
+                console.error('Erro:', erro);
+                alert('Erro ao registrar voto. Tente novamente.');
+                fecharConfirmacao();
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Deseja sair da votação?')) {
+                window.location.href = 'votacao.html';
+            }
+        }
+
+        // Permitir Enter no login
+        document.getElementById('emailVoto').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                fazerLogin();
+            }
+        });
+    </script>
+
+</body>
+</html>

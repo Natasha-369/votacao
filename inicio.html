@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Votação DMCC</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom right, #f5f2ee, #ffffff);
+            color: #5a5a5a;
+        }
+
+        .telaInicial {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 60px;
+            margin-bottom: 50px;
+            color: #b38b8b;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.05);
+            font-weight: 700;
+        }
+
+        .botoes {
+            display: flex;
+            gap: 30px;
+        }
+
+        button {
+            font-size: 28px;
+            padding: 20px 50px;
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #d9c5c5;
+            color: #5a5a5a;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+        }
+
+        button:hover {
+            background-color: #c8b1b1;
+            transform: translateY(-3px);
+        }
+
+        #confirmar {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #cbb1a1;
+            font-size: 24px;
+            padding: 20px 40px;
+            display: none;
+        }
+
+        .telaVotacao {
+            display: none;
+            padding: 40px;
+            position: relative;
+        }
+
+        .nomeSala {
+            font-size: 36px;
+            font-weight: 600;
+            color: #aa8e8e;
+        }
+
+        .tituloChapa {
+            font-size: 32px;
+            font-weight: 600;
+            color: #b38b8b;
+        }
+
+        .candidatos {
+            display: flex;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .candidato {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            background: #fefcfb;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .candidato:hover {
+            transform: scale(1.05);
+        }
+
+        .candidato img {
+            width: 150px;
+            height: 150px;
+            border-radius: 15px;
+            border: 4px solid transparent;
+        }
+
+        .selecionado {
+            border-color: #cbb1a1 !important;
+            transform: scale(1.08);
+        }
+
+        .nomeAluno {
+            font-size: 24px;
+        }
+
+        .telaMensagem {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.15);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .telaMensagem div {
+            background: #ffffff;
+            padding: 60px 100px;
+            font-size: 32px;
+            border-radius: 20px;
+            color: #b38b8b;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Tela Inicial -->
+<div class="telaInicial" id="telaInicial">
+    <h1>Votar líderes de sala DMCC</h1>
+    <div class="botoes">
+        <button onclick="abrirChapas()">Códigos de Barra</button>
+    </div>
+</div>
+
+<!-- Tela de votação -->
+<div class="telaVotacao" id="telaVotacao">
+    <div class="nomeSala" id="nomeSala" style="position:absolute; top:20px; right:30px;"></div>
+    <div class="tituloChapa" style="position:absolute; top:20px; left:30px;">Chapas</div>
+
+    <div class="candidatos" style="position:absolute; top:80px; left:30px;">
+        <div class="candidato" onclick="selecionar(this)">
+            <img src="https://via.placeholder.com/150">
+            <div class="nomeAluno">Aluno 1</div>
+        </div>
+
+        <div class="candidato" onclick="selecionar(this)">
+            <img src="https://via.placeholder.com/150">
+            <div class="nomeAluno">Aluno 2</div>
+        </div>
+    </div>
+
+    <button id="confirmar" onclick="confirmarVoto()">Confirmar Voto</button>
+</div>
+
+<!-- Tela de mensagem -->
+<div class="telaMensagem" id="telaMensagem">
+    <div id="mensagemTexto"></div>
+</div>
+
+<script>
+    let selecionados = 0;
+    let votou = false;
+
+    function abrirChapas() {
+        document.getElementById("telaInicial").style.display = "none";
+        document.getElementById("telaVotacao").style.display = "block";
+
+        document.getElementById("nomeSala").innerText = "Sala 6A";
+
+        selecionados = 0;
+        document.getElementById("confirmar").style.display = "none";
+
+        document.querySelectorAll(".candidato img").forEach(img => {
+            img.classList.remove("selecionado");
+        });
+    }
+
+    function selecionar(el) {
+        const img = el.querySelector("img");
+
+        if (!img.classList.contains("selecionado")) {
+            img.classList.add("selecionado");
+            selecionados++;
+        } else {
+            img.classList.remove("selecionado");
+            selecionados--;
+        }
+
+        document.getElementById("confirmar").style.display =
+            selecionados >= 2 ? "block" : "none";
+    }
+
+    function confirmarVoto() {
+        const mensagemDiv = document.getElementById("mensagemTexto");
+        const telaMensagem = document.getElementById("telaMensagem");
+
+        if (!votou) {
+            mensagemDiv.innerText = "Voto salvo, obrigada pela atenção!";
+            votou = true;
+        } else {
+            mensagemDiv.innerText = "Seu voto já foi confirmado!";
+        }
+
+        telaMensagem.style.display = "flex";
+
+        setTimeout(() => {
+            telaMensagem.style.display = "none";
+            document.getElementById("telaVotacao").style.display = "none";
+            document.getElementById("telaInicial").style.display = "flex";
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>
